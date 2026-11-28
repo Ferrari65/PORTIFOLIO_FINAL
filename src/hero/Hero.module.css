@@ -343,6 +343,10 @@
   .visual {
     margin-top: var(--space-2);
   }
+  /* no celular o cavalete fica entre o cargo e os botões */
+  .action {
+    order: 3;
+  }
   .dock,
   .well {
     display: none;

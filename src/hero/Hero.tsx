@@ -39,10 +39,6 @@ export function Hero() {
         </p>
       </div>
 
-      <div className={styles.visual}>
-        <AtelierScene />
-      </div>
-
       <div className={styles.action}>
         <p className={styles.intro} data-enter="text">
           {profile.intro}
@@ -67,6 +63,10 @@ export function Hero() {
             </a>
           )}
         </div>
+      </div>
+
+      <div className={styles.visual}>
+        <AtelierScene />
       </div>
 
       <div className={styles.bridge} data-fx="bridge">
