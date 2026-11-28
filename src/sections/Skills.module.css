@@ -1,0 +1,123 @@
+.skills {
+  position: relative;
+  padding: calc(var(--space-5) * 1.5) var(--gutter);
+  overflow: hidden;
+  background: rgba(111, 143, 114, 0.09);
+}
+.inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+  max-width: 1328px;
+  margin: 0 auto;
+}
+.inner > h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  font-weight: 450;
+  line-height: 1;
+  color: #3f5a43;
+}
+.board {
+  position: relative;
+  z-index: 1;
+}
+.board h3 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 500;
+}
+.board ul {
+  display: grid;
+  gap: var(--space-1) var(--space-2);
+}
+.board li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.drop {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  transform-origin: 50% 100%;
+}
+.paint {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* composições diferentes, não três colunas iguais */
+.work {
+  grid-column: 1 / 6;
+}
+.work ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: var(--text-l);
+  line-height: 1.3;
+}
+.work .drop {
+  width: 52px;
+  height: 52px;
+}
+.work li:nth-child(even) {
+  translate: 0 14px;
+}
+.other {
+  grid-column: 7 / -1;
+  padding-top: var(--space-4);
+}
+.other ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.other li:nth-child(3n + 2) {
+  translate: 0 8px;
+}
+.study {
+  grid-column: 3 / 11;
+}
+.study ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.wash {
+  position: absolute;
+  right: -8rem;
+  bottom: -9rem;
+  width: 24rem;
+  height: 24rem;
+  opacity: 0.35;
+}
+
+@media (max-width: 900px) {
+  .work,
+  .other,
+  .study {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+  .work ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.98rem;
+  }
+  .work .drop {
+    width: 32px;
+    height: 32px;
+  }
+  .board li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .other ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study ul {
+    display: grid;
+  }
+}

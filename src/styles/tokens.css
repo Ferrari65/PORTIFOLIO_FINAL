@@ -1,0 +1,31 @@
+:root {
+  /* cores */
+  --paper: #f7f3ec;
+  --graphite: #23211f;
+  --ultramarine: #2b4c9b;
+  --terracotta: #c4552d;
+  --ochre: #d99a2b;
+  --sage: #6f8f72;
+  --wood: #b08457;
+  --line: rgba(35, 33, 31, 0.14);
+
+  /* tipografia: escala 1,333 */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --text-s: 0.875rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.375rem;
+  --text-hero: clamp(3.6rem, 7.6vw, 7rem);
+  --measure: 70ch;
+
+  /* espaços: base 8 */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header: 4.5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

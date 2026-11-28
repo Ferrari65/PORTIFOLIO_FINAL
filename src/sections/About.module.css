@@ -1,0 +1,94 @@
+.about {
+  padding: calc(var(--space-5) * 2) var(--gutter) var(--space-5);
+}
+.inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: calc(var(--space-5) * 1.6);
+  max-width: 1328px;
+  margin: 0 auto;
+}
+.head {
+  position: relative;
+  grid-column: 1 / 4;
+  align-self: start;
+}
+.head h2 {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  font-weight: 450;
+  line-height: 1;
+  color: var(--terracotta);
+}
+.wash {
+  position: absolute;
+  left: -3rem;
+  top: -3.5rem;
+  width: 14rem;
+  height: 14rem;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+.head h2 {
+  /* creme em volta para o título não perder contraste sobre a mancha */
+  text-shadow: 0 0 18px var(--paper), 0 0 8px var(--paper);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.text {
+  grid-column: 5 / 12;
+  display: grid;
+  gap: var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  line-height: 1.45;
+}
+.text p {
+  margin: 0;
+  max-width: 34ch;
+}
+.quote {
+  grid-column: 2 / 12;
+  margin: 0;
+}
+.quote p {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+  line-height: 1.18;
+}
+.underline {
+  position: relative;
+  width: min(100%, 46rem);
+  aspect-ratio: 10 / 1;
+  margin-top: var(--space-1);
+}
+.second {
+  width: min(70%, 30rem);
+  margin: -1.6rem 0 0 8%;
+}
+@media (max-width: 900px) {
+  .about {
+    padding-top: var(--space-5);
+  }
+  .head,
+  .text,
+  .quote {
+    grid-column: 1 / -1;
+  }
+  .inner {
+    row-gap: var(--space-5);
+  }
+  .wash {
+    left: -2rem;
+  }
+}
