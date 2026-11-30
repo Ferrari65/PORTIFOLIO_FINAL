@@ -5,3 +5,6 @@ shots
 .DS_Store
 *.tsbuildinfo
 backup/
+escolhas/
+.env*.local
+.env

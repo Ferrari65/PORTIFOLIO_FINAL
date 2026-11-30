@@ -73,4 +73,6 @@ export interface ToolDef {
   /** for animated generative tools: advance one frame */
   tick?: (rc: RenderCtx, st: any) => boolean
   end?: (rc: RenderCtx, st: any, pts: Pt[]) => void
+  /** o que ainda acontece depois de soltar: devolve como desenhar o ponto k (0 a 1) */
+  settle?: (rc: RenderCtx, st: any) => ((k: number) => void) | null
 }

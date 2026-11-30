@@ -1,128 +1,99 @@
 .journey {
-  padding: calc(var(--space-5) * 1.5) var(--gutter);
-  overflow: hidden;
+  --stage: calc(100svh - var(--header));
+  padding: var(--space-5) 0;
+  background: var(--sec-trajetoria);
 }
-.inner {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--space-3);
-  row-gap: var(--space-5);
+.journey > h2 {
   max-width: 1328px;
   margin: 0 auto;
-}
-.inner > h2 {
-  grid-column: 1 / 5;
-  align-self: start;
-  position: sticky;
-  top: calc(var(--header) + var(--space-3));
-  margin: 0;
+  padding: 0 var(--gutter);
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
-  font-weight: 450;
+  font-size: var(--section-title);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
   line-height: 1;
   /* ocre fica no traço; o título usa um ocre queimado, legível */
-  color: #8a5c0f;
+  color: var(--sec-trajetoria-ink);
 }
 .route {
-  grid-column: 5 / 12;
   position: relative;
 }
-.route svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-  fill: none;
-  stroke: var(--ochre);
-  stroke-linecap: round;
+.stage {
+  position: sticky;
+  top: var(--header);
+  height: var(--stage);
 }
-.route path {
-  stroke-dasharray: 1000;
-}
-.body {
-  stroke-width: 13;
-  opacity: 0.85;
-}
-.groove {
-  stroke-width: 2.5;
-  stroke: #a8730f;
-  translate: 3px 1px;
-  opacity: 0.7;
-}
-.light {
-  stroke-width: 2;
-  stroke: #f6cf7a;
-  translate: -3px -1px;
-}
-.hairA {
-  stroke-width: 3;
-  translate: -9px 3px;
-  opacity: 0.7;
-}
-.hairB {
-  stroke-width: 2;
-  translate: 9px -2px;
-  opacity: 0.55;
-}
-.route ol {
+.stops {
   position: relative;
-  display: grid;
-  gap: calc(var(--space-5) * 1.4);
-  margin: 0;
-  padding: 0;
+  max-width: 1328px;
+  margin: calc(var(--stage) * -1) auto 0;
+  padding: 0 var(--gutter);
   list-style: none;
+  pointer-events: none;
 }
-.route li {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: var(--space-3);
+.stops li {
+  display: flex;
   align-items: center;
+  min-height: var(--stage);
 }
-.route li:nth-child(even) {
-  padding-left: var(--space-5);
+/* o primeiro marco fica logo abaixo do título, não no meio de uma tela vazia */
+.stops li:first-child {
+  align-items: flex-start;
+  padding-top: var(--space-3);
 }
-.mark {
-  width: 58px;
-  height: 58px;
-  justify-self: center;
+.card {
+  width: min(400px, 100%);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--card);
+  border: 2px solid var(--graphite);
+  border-radius: 26px;
+  box-shadow: 0 10px 0 var(--sun);
+  pointer-events: auto;
 }
-.paint {
-  display: block;
-  width: 100%;
-  height: 100%;
+.award {
+  box-shadow: 0 10px 0 var(--paint-2);
 }
-.route h3 {
-  margin: 0 0 4px;
+.card h3 {
+  margin: 0 0 var(--space-1);
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2vw, 1.8rem);
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: clamp(1.45rem, 2.3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
-.route p {
+.card p {
   margin: 0;
-  max-width: 52ch;
+  max-width: 44ch;
 }
 .certificates {
-  grid-column: 5 / 12;
+  max-width: 1328px;
+  margin: var(--space-5) auto 0;
+  padding: 0 var(--gutter);
 }
 @media (max-width: 900px) {
-  .inner > h2 {
+  .stops li {
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: var(--space-3);
+  }
+  .card {
+    width: min(520px, 100%);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+}
+/* sem animação: a estrada inteira como ilustração e os marcos em lista */
+@media (prefers-reduced-motion: reduce) {
+  .stage {
     position: static;
+    height: min(70svh, 640px);
   }
-  .inner > h2,
-  .route,
-  .certificates {
-    grid-column: 1 / -1;
+  .stops {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
   }
-  .route li {
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: var(--space-2);
-  }
-  .route li:nth-child(even) {
-    padding-left: var(--space-3);
-  }
-  .mark {
-    width: 44px;
-    height: 44px;
+  .stops li {
+    min-height: 0;
   }
 }

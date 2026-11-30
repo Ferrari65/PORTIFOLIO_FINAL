@@ -148,8 +148,10 @@ export function dab(g: CanvasRenderingContext2D, x: number, y: number, r: number
 /** Mancha aquosa: translúcida, com acúmulo de pigmento na borda, granulação e respingos. */
 export function wash(size: number, color: string, seed: number) {
   const c = makeCanvas(size, size)
-  const g = c.getContext('2d')!
-  const S = c.width
+  const full = c.getContext('2d')!
+  const small = makeCanvas(Math.min(c.width, 300), Math.min(c.width, 300))
+  const g = small.getContext('2d')!
+  const S = small.width
   const img = g.createImageData(S, S)
   const n = createNoise2D(seed)
   const [r, gg, b] = hexToRgb(color)
@@ -180,16 +182,18 @@ export function wash(size: number, color: string, seed: number) {
     }
   }
   g.putImageData(img, 0, 0)
+  const L = c.width
+  full.drawImage(small, 0, 0, L, L)
   const rng = mulberry32(seed + 1)
-  g.fillStyle = color
+  full.fillStyle = color
   for (let i = 0; i < 46; i++) {
     const a = rng() * Math.PI * 2
-    const d = S * (0.37 + rng() * rng() * 0.12)
-    g.globalAlpha = 0.45 + rng() * 0.4
-    g.beginPath()
-    g.arc(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, S * (0.0015 + rng() ** 4 * 0.012), 0, Math.PI * 2)
-    g.fill()
+    const d = L * (0.37 + rng() * rng() * 0.12)
+    full.globalAlpha = 0.45 + rng() * 0.4
+    full.beginPath()
+    full.arc(L / 2 + Math.cos(a) * d, L / 2 + Math.sin(a) * d, L * (0.0015 + rng() ** 4 * 0.012), 0, Math.PI * 2)
+    full.fill()
   }
-  g.globalAlpha = 1
+  full.globalAlpha = 1
   return c
 }

@@ -6,6 +6,13 @@
 html {
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--wood) transparent;
+  caret-color: var(--action);
+  accent-color: var(--action);
+}
+::selection {
+  background: color-mix(in srgb, var(--sun) 45%, transparent);
+  color: var(--graphite);
 }
 body {
   margin: 0;
@@ -14,12 +21,89 @@ body {
   font-size: var(--text-m);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip, e não hidden: hidden faz do body um rolador e desliga o position: sticky */
+  overflow-x: clip;
   /* grão de papel e luz natural entrando pela esquerda */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .31 0 0 0 0 .22 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
-    linear-gradient(104deg, rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0) 46%, rgba(120, 98, 66, 0.07)),
+    linear-gradient(104deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 46%, color-mix(in srgb, var(--paint-1) 6%, transparent)),
     var(--paper);
+}
+/*
+ * A película de desenho animado dos anos 1930, por cima de tudo e sem receber cliques:
+ * grão de filme que tremula (a camada inteira é deslocada aos saltos, só com transform,
+ * barato para a GPU), uma vinheta sépia nos cantos e uma leve oscilação de luz de projetor.
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: 9000;
+  pointer-events: none;
+}
+body::after {
+  inset: -60px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .12 0 0 0 0 .08 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  animation: film-grain 0.5s steps(5) infinite;
+}
+body::before {
+  inset: 0;
+  background:
+    radial-gradient(120% 95% at 50% 45%, transparent 62%, rgba(70, 45, 20, 0.16) 88%, rgba(50, 30, 12, 0.3)),
+    linear-gradient(rgba(120, 80, 30, 0.035), rgba(120, 80, 30, 0.035));
+  animation: projector 3.2s steps(1) infinite;
+}
+@keyframes film-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-23px, 14px);
+  }
+  40% {
+    transform: translate(17px, -31px);
+  }
+  60% {
+    transform: translate(-41px, -9px);
+  }
+  80% {
+    transform: translate(29px, 37px);
+  }
+}
+@keyframes projector {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.86;
+  }
+  33% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.92;
+  }
+  66% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
+@media print {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+/* o nome, como letreiro de desenho antigo: sombra chapada de nanquim */
+#nome {
+  text-shadow: 0.035em 0.045em 0 var(--graphite);
 }
 h1,
 p,
@@ -39,8 +123,19 @@ button {
 canvas {
   display: block;
 }
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+output {
+  font-variant-numeric: tabular-nums;
+}
 :focus-visible {
-  outline: 3px solid var(--ultramarine);
+  outline: 3px solid var(--action);
   outline-offset: 3px;
 }
 .skip-link {
@@ -55,4 +150,95 @@ canvas {
 }
 .skip-link:focus {
   transform: none;
+}
+
+/* link com sublinhado que se desenha */
+.link-draw {
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  transition: background-size 0.45s var(--ease-out);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/*
+ * Emenda pintada (src/motion/seam.ts): a seção sobe sobre a anterior e a faixa de cima
+ * vira a borda de uma pincelada. Sem a máscara carregada, fica o corte reto de antes.
+ */
+/* `body` antes: vence o `background` abreviado dos módulos, que zeraria a origem */
+/*
+ * A emenda: a seção sobe por cima da anterior, e só uma faixa fina no alto (a borda) leva a
+ * máscara de pincelada. Antes a máscara ficava na seção inteira e, animada pela rolagem,
+ * obrigava a GPU a redesenhar milhares de pixels por quadro (travadas de 200-300 ms).
+ */
+body [data-seam] {
+  --seam: clamp(64px, 9vw, 150px);
+  position: relative;
+  margin-top: calc(-1 * var(--seam));
+  border-top: var(--seam) solid transparent;
+  background-clip: padding-box;
+}
+/*
+ * O que a rolagem move a cada quadro ganha camada própria na GPU. Sem isso, cada passo da
+ * animação sujava a camada enorme da página, e a GPU re-rasterizava milhares de pixels por
+ * quadro (as travadas de 150-300 ms ao entrar nas seções).
+ */
+[data-row],
+[data-wash],
+[data-listen],
+[data-backdrop],
+[data-index] {
+  will-change: transform;
+}
+.seam-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--seam));
+  z-index: 1;
+  height: calc(var(--seam) + 1px);
+  pointer-events: none;
+  background: inherit;
+  background-clip: border-box;
+  -webkit-mask: none 0 0 / 125% 100% no-repeat;
+  mask: none 0 0 / 125% 100% no-repeat;
+  visibility: hidden;
+}
+.seam-band[data-ready] {
+  visibility: visible;
+}
+/* o papel do corpo, para as seções claras que precisam cobrir a anterior */
+.paper-surface {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .31 0 0 0 0 .22 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
+    var(--bg, var(--paper));
+}
+
+/* máscaras das revelações tipográficas, com folga para hastes e itálicos */
+.split-word-mask,
+.split-line-mask {
+  padding: 0.04em 0.08em 0.16em;
+  margin: -0.04em -0.08em -0.16em;
+}
+
+/* títulos à espera do Pingo: só o contorno; cada letra ganha tinta quando ele passa */
+[data-unpainted] .split-word > div {
+  color: transparent;
+  -webkit-text-stroke: 0.03em var(--unpainted-ink);
+  transition: color 0.3s;
+}
+[data-unpainted] .split-word > div[data-wet] {
+  color: var(--unpainted-ink);
+  animation: wet-letter 0.55s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+@keyframes wet-letter {
+  30% {
+    scale: 1.12 0.86;
+  }
+  60% {
+    scale: 0.95 1.08;
+  }
 }

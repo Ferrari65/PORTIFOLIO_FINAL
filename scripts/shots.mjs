@@ -5,7 +5,7 @@ import { mkdirSync, statSync } from 'node:fs'
 const url = process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:5173/'
 const only = process.argv.slice(2).find((a) => !a.startsWith('http'))
 mkdirSync('shots', { recursive: true })
-const browser = await chromium.launch()
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const touch = { hasTouch: true, isMobile: true }
 const sizes = {
   computador: { viewport: { width: 1440, height: 900 } },
@@ -23,7 +23,7 @@ for (const [name, options] of Object.entries(sizes)) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.evaluate(() => document.fonts.ready)
-  await page.waitForTimeout(2600)
+  await page.waitForTimeout(4000) // o balde de tinta da abertura
   const shot = (n) => page.screenshot({ path: `shots/${name}-${n}.png` })
   const log = (...a) => console.log(name.padEnd(10), ...a)
   const to = async (y) => {
@@ -55,8 +55,8 @@ for (const [name, options] of Object.entries(sizes)) {
 
   if (desktop) {
     for (const [i, tool] of ['Pincel redondo', 'Óleo', 'Aquarela', 'Lápis'].entries()) {
-      await page.getByRole('toolbar', { name: 'Pintura' }).getByRole('button', { name: tool }).click()
-      await page.getByRole('button', { name: ['Tinta ultramar', 'Tinta terracota', 'Tinta sálvia', 'Tinta grafite'][i] }).click()
+      await page.getByRole('toolbar', { name: 'Instrumentos de pintura' }).getByRole('button', { name: tool }).click()
+      await page.getByRole('button', { name: /^Tinta / }).nth([0, 1, 3, 5][i]).click() // as porções da paleta
       const b = await page.locator('#tela').boundingBox()
       const y = b.y + b.height * (0.18 + i * 0.2)
       await page.mouse.move(b.x + b.width * 0.1, y)
@@ -101,7 +101,7 @@ for (const [name, options] of Object.entries(sizes)) {
   for (const id of ['sobre', 'projetos', 'competencias', 'trajetoria', 'contato']) {
     const y = await top(`#${id}`)
     await to(y + (id === 'sobre' ? height * 0.35 : 0))
-    if (id === 'projetos' && desktop && name !== 'reduzido') await to(y + 500)
+
     await shot(`4-${id}`)
     if (id === 'trajetoria' || id === 'sobre') {
       await to(y + height * 0.7)
@@ -111,7 +111,7 @@ for (const [name, options] of Object.entries(sizes)) {
 
   // detalhe de projeto
   await to(await top('#projetos'))
-  const first = page.getByRole('button', { name: /NEXA/ })
+  const first = page.getByRole('button', { name: /^Ver detalhes/ }).first()
   await first.scrollIntoViewIfNeeded()
   await first.click()
   await page.waitForTimeout(900)

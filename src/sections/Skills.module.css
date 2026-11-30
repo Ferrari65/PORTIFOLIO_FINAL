@@ -1,123 +1,414 @@
 .skills {
   position: relative;
-  padding: calc(var(--space-5) * 1.5) var(--gutter);
-  overflow: hidden;
-  background: rgba(111, 143, 114, 0.09);
+  padding-bottom: clamp(64px, 9vw, 150px);
+  background: var(--sec-competencias);
 }
-.inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-3);
-  max-width: 1328px;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px var(--space-4);
+  padding: var(--space-5) 0 var(--space-2);
+}
+/* no céu, o título vira o letreiro no alto do palco */
+[data-sky] .head {
+  position: absolute;
+  top: calc(var(--header) + 16px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-width: 1320px;
   margin: 0 auto;
+  padding: 0 var(--gutter);
+  pointer-events: none;
 }
-.inner > h2 {
-  grid-column: 1 / -1;
+[data-sky] .head h2,
+[data-sky] .head p {
+  pointer-events: auto;
+}
+.head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6vw, 5.2rem);
-  font-weight: 450;
+  font-size: var(--section-title);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
   line-height: 1;
-  color: #3f5a43;
+  color: var(--sec-competencias-ink);
+  overflow-wrap: anywhere;
 }
-.board {
+.head p {
+  max-width: 36ch;
+  margin: 0 0 0.4em;
+  font-size: var(--text-m);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.head p span {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--graphite);
+}
+.sr,
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- sem céu (celular, calmo): blocos simples ---- */
+.stage {
   position: relative;
-  z-index: 1;
-}
-.board h3 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--text-l);
-  font-weight: 500;
-}
-.board ul {
   display: grid;
-  gap: var(--space-1) var(--space-2);
+  gap: 18px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-5);
 }
-.board li {
+.backdrop,
+.lines,
+.legend {
+  display: none;
+}
+.system {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 9%, var(--card)), var(--card));
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+  border-radius: 22px;
+}
+.hub {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 12px;
 }
-.drop {
+.hub h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.count {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--tone) 70%, var(--graphite));
+}
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slot {
+  --px: 0;
+  --py: 0;
+}
+.token {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--graphite);
+  background: var(--card);
+  border: 2px solid var(--graphite);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--graphite);
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+/* o pontinho de tinta da estrela */
+.token::before {
+  content: '';
+  width: 8px;
+  height: 8px;
   flex: none;
-  width: 34px;
-  height: 34px;
-  transform-origin: 50% 100%;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 25%, transparent);
 }
-.paint {
+button.token {
+  cursor: pointer;
+}
+.study .token {
+  background: repeating-linear-gradient(-55deg, color-mix(in srgb, var(--graphite) 7%, transparent) 0 1.5px, transparent 1.5px 6px), var(--card);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--graphite) 70%, transparent);
+  box-shadow: none;
+}
+.token:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 4px 0 0;
+  font-size: var(--text-s);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.focus strong {
+  color: var(--graphite);
+}
+.pulse {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--title);
+}
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--title);
+  animation: pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  to {
+    scale: 3.2;
+    opacity: 0;
+  }
+}
+
+/* ---- o céu (computador): a constelação presa à tela ---- */
+.stage[data-sky] {
+  display: block;
+  height: 100svh;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  perspective: 1200px;
+  background:
+    radial-gradient(40% 50% at 26% 47%, color-mix(in srgb, var(--action) 10%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 74% 42%, color-mix(in srgb, var(--fresh) 12%, transparent), transparent 70%),
+    radial-gradient(35% 40% at 50% 82%, color-mix(in srgb, var(--sun) 14%, transparent), transparent 70%),
+    transparent;
+}
+[data-sky] .backdrop {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  gap: 0.4em;
+  translate: 0 -50%;
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 20vw, 20rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--graphite) 8%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+[data-sky] .lines {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-
-/* composições diferentes, não três colunas iguais */
-.work {
-  grid-column: 1 / 6;
+/* o pincel do animador, com a ponta (no alto do desenho) sobre a linha */
+.brush {
+  display: none;
 }
-.work ul {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  font-size: var(--text-l);
-  line-height: 1.3;
-}
-.work .drop {
-  width: 52px;
-  height: 52px;
-}
-.work li:nth-child(even) {
-  translate: 0 14px;
-}
-.other {
-  grid-column: 7 / -1;
-  padding-top: var(--space-4);
-}
-.other ul {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.other li:nth-child(3n + 2) {
-  translate: 0 8px;
-}
-.study {
-  grid-column: 3 / 11;
-}
-.study ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-.wash {
+[data-sky] .brush {
   position: absolute;
-  right: -8rem;
-  bottom: -9rem;
-  width: 24rem;
-  height: 24rem;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: block;
+  width: 26px;
+  margin: -6px 0 0 -13px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  rotate: 0deg;
+  transform-origin: 50% 0;
+  transition: opacity 0.2s;
+}
+[data-sky] .brush svg {
+  display: block;
+  width: 100%;
+  rotate: 200deg;
+  transform-origin: 50% 6%;
+  filter: drop-shadow(2px 3px 0 rgba(30, 27, 58, 0.25));
+}
+.spoke,
+.link {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  transition: stroke-width 0.3s, opacity 0.3s, stroke 0.3s;
+}
+.spoke {
+  stroke: color-mix(in srgb, var(--tone) 45%, transparent);
+  stroke-width: 1.2;
+}
+.link {
+  stroke: color-mix(in srgb, var(--graphite) 30%, transparent);
+  stroke-width: 2.2;
+}
+.spoke[data-on],
+.link[data-on] {
+  stroke: var(--title);
+  stroke-width: 3.4;
+}
+[data-sky] .system {
+  display: contents;
+}
+[data-sky] .hub {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: clamp(120px, 11vw, 150px);
+  aspect-ratio: 1;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(60% 50% at 35% 28%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(90% 80% at 70% 90%, rgba(0, 0, 0, 0.2), transparent 70%),
+    var(--tone);
+  border: 3px solid var(--graphite);
+  border-radius: 50%;
+  box-shadow:
+    6px 7px 0 var(--graphite),
+    0 0 0 14px color-mix(in srgb, var(--tone) 14%, transparent),
+    0 0 0 28px color-mix(in srgb, var(--tone) 7%, transparent);
+  animation: bob 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+[data-sky] .hub h3 {
+  font-size: 0.95rem;
+  color: inherit;
+}
+[data-sky] .count {
+  font-size: clamp(2.4rem, 3.4vw, 3.2rem);
+  color: inherit;
+}
+[data-sky] .study .hub {
+  color: var(--graphite);
+}
+[data-sky] .tokens {
+  display: contents;
+}
+[data-sky] .slot {
+  position: absolute;
+  z-index: 3;
+  translate: calc(var(--px) * 1px) calc(var(--py) * 1px);
+}
+/* cada estrela flutua no seu ritmo */
+[data-sky] .token > span {
+  display: inline-block;
+}
+/* como nos desenhos dos anos 1930, tudo balança junto, no mesmo compasso, achatando no chão */
+[data-sky] .token {
+  animation: bob 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transform-origin: 50% 100%;
+}
+[data-sky] .slot:nth-child(even) .token {
+  animation-delay: -0.6s;
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.04 0.95;
+  }
+  50% {
+    translate: 0 -5px;
+    scale: 0.97 1.04;
+  }
+}
+@media (hover: hover) {
+  button.token:hover {
+    color: #fff;
+    background: var(--tone);
+    border-color: transparent;
+    box-shadow: 0 12px 22px -10px color-mix(in srgb, var(--tone) 90%, black);
+  }
+  .study .token:hover {
+    color: var(--graphite);
+    background: color-mix(in srgb, var(--sun) 40%, var(--card));
+  }
+}
+/* apontando uma estrela, o resto apaga e as ligadas acendem */
+[data-sky] .slot {
+  transition: opacity 0.3s;
+}
+[data-sky][data-hot] .slot {
   opacity: 0.35;
 }
-
-@media (max-width: 900px) {
-  .work,
-  .other,
-  .study {
-    grid-column: 1 / -1;
-    padding-top: 0;
-  }
-  .work ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    font-size: 0.98rem;
-  }
-  .work .drop {
-    width: 32px;
-    height: 32px;
-  }
-  .board li {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .other ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .study ul {
-    display: grid;
+[data-sky][data-hot] .slot[data-lit] {
+  opacity: 1;
+}
+[data-sky][data-hot] .slot[data-lit] .token {
+  border-color: var(--title);
+}
+[data-sky][data-hot] .link:not([data-on]),
+[data-sky][data-hot] .spoke:not([data-on]) {
+  opacity: 0.25;
+}
+[data-sky] .focus {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 26px;
+  z-index: 4;
+  max-width: min(36ch, 30vw);
+  margin: 0;
+}
+[data-sky] .legend {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 26px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.legendSpoke,
+.legendLink {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  border-top: 1.5px dashed color-mix(in srgb, var(--action) 60%, transparent);
+}
+.legendLink {
+  margin-left: 10px;
+  border-top: 2.5px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after,
+  [data-sky] .hub,
+  [data-sky] .token {
+    animation: none !important;
   }
 }

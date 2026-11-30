@@ -35,25 +35,24 @@
   opacity: 0;
   pointer-events: none;
 }
-.cursor svg {
+.cursor canvas {
   position: absolute;
-  left: -12px;
-  top: -130px;
-  overflow: visible;
-  transform-origin: 12px 130px;
-  transform: rotate(calc(32deg + var(--tilt, 0deg)));
-  filter: drop-shadow(3px 5px 3px rgba(35, 33, 31, 0.25));
+  max-width: none;
+  /* a inclinação segue o movimento, sempre em torno da ponta */
+  rotate: var(--tilt, 0deg);
+  transition: scale 0.12s var(--ease-out);
+}
+/* ao pressionar, o instrumento encosta no papel */
+.pressed canvas {
+  scale: 0.95;
 }
 .ring {
   position: absolute;
   width: var(--ring, 10px);
   height: var(--ring, 10px);
   margin: calc(var(--ring, 10px) / -2) 0 0 calc(var(--ring, 10px) / -2);
-  border: 1px solid rgba(35, 33, 31, 0.55);
+  border: 1px solid color-mix(in srgb, var(--graphite) 55%, transparent);
   border-radius: 50%;
-}
-.erasing svg {
-  display: none;
 }
 
 /* ---------- modo ateliê ---------- */
@@ -67,13 +66,13 @@
   padding: 0;
   border: 0;
   color: var(--graphite);
-  background: radial-gradient(ellipse 80% 70% at 35% 30%, #fbf8f1, #e7e0d3);
+  background: radial-gradient(ellipse 80% 70% at 35% 30%, var(--card), color-mix(in srgb, var(--graphite) 9%, var(--paper)));
 }
 .mode button {
   min-height: 2.6rem;
   padding: 0 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 3px 5px 4px 6px;
+  border-radius: 999px;
   background: var(--paper);
   color: inherit;
   font-size: var(--text-s);
@@ -92,8 +91,8 @@
   color: var(--paper);
 }
 .mode button.save {
-  background: var(--ultramarine);
-  border-color: var(--ultramarine);
+  background: var(--action);
+  border-color: var(--action);
   color: var(--paper);
 }
 .room {
@@ -151,6 +150,23 @@
   gap: var(--space-1);
   justify-content: flex-start;
 }
+.tools canvas {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.mode .tools button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--graphite);
+  border-color: var(--action);
+  box-shadow: inset 0 -3px 0 var(--action);
+}
+.rotate {
+  display: none;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-s);
+  color: var(--soft);
+}
 .colors {
   margin: 0;
   padding: 0;
@@ -200,7 +216,7 @@
   color: inherit;
 }
 .hex[aria-invalid='true'] {
-  border-color: var(--terracotta);
+  border-color: var(--title);
 }
 .mix {
   flex: 1;
@@ -217,7 +233,7 @@
 .hint,
 .keys {
   margin: 0;
-  color: #5d574e;
+  color: var(--soft);
 }
 .slider span {
   display: flex;
@@ -226,7 +242,7 @@
 }
 .slider input {
   width: 100%;
-  accent-color: var(--ultramarine);
+  accent-color: var(--action);
 }
 .confirm {
   position: absolute;
@@ -243,6 +259,8 @@
 }
 .confirm p {
   margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.018em;
   font-family: var(--font-display);
   font-size: var(--text-l);
 }
@@ -282,6 +300,33 @@
   }
   .keys {
     display: none;
+  }
+  .stage {
+    align-content: center;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .rotate {
+    display: block;
+    text-align: center;
+  }
+  /* sair e salvar nas pontas; o histórico embaixo */
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+  .actions {
+    display: contents;
+  }
+  .exit {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+  .mode button.save {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
   }
 }
 /* celular deitado */

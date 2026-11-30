@@ -9,8 +9,8 @@ export const profile = {
   invitation: 'Esta tela é sua. Faça sua pincelada.',
   links: {
     github: 'https://github.com/Ferrari65',
-    linkedin: '',
-    email: '',
+    linkedin: 'https://www.linkedin.com/in/yasmin-pereira-ferrari-42ba22317/',
+    email: 'yasmin.ferrari365@gmail.com',
     cv: '', // ex.: '/curriculo.pdf' (arquivo em public/)
   },
 }
@@ -30,7 +30,32 @@ export const about = {
     'Desenvolvo automações, integrações de sistemas, processamento de dados geoespaciais, plataformas web, dashboards e geração automatizada de mapas.',
     'Estudo inteligência artificial aplicada ao desenvolvimento de software e a sistemas geográficos. Fora do código, me inspiro em arte, literatura e composição visual.',
   ],
+  /** leitura em segundos para quem está com pressa */
+  facts: [
+    { label: 'Atuação', value: 'Tecnologia aplicada à geoagricultura', detail: 'Usina Alta Mogiana' },
+    { label: 'Formação', value: 'Análise e Desenvolvimento de Sistemas', detail: 'UNINTER, em andamento' },
+    { label: 'Reconhecimento', value: '2º lugar no Grand Prix SENAI de Inovação', detail: '2024, projeto EITRIZ!' },
+  ],
   quote: 'Não me interessa apenas compreender como uma tecnologia funciona, mas descobrir o que pode ser construído a partir dela.',
+  /** trechos dos parágrafos grifados com tinta */
+  highlights: ['geoagricultura', 'automações', 'geração automatizada de mapas', 'inteligência artificial'],
+  /**
+   * A vitrola. Vazio, ela toca uma melodia original gerada no navegador. Para usar uma música
+   * sua (com direito de uso), ponha o arquivo em public/ e indique: { src: '/musica.mp3', title: 'Nome' }.
+   */
+  music: { src: '', title: '' },
+  /** Os discos da estante da vitrola (a melodia é gerada no navegador). */
+  records: [
+    { title: 'Tarde no ateliê', bpm: 76, shift: 0 },
+    { title: 'Chuva na janela', bpm: 62, shift: -5 },
+    { title: 'Manhã de tinta', bpm: 96, shift: 3 },
+  ],
+  /**
+   * Links do Spotify que você quer deixar à mão na vitrola, por exemplo
+   * { label: 'Minha playlist', url: 'https://open.spotify.com/playlist/…' }. Vazio, o visitante cola o dele.
+   */
+  spotify: [] as { label: string; url: string }[],
+
 }
 
 export interface Project {
@@ -48,6 +73,15 @@ export interface Project {
   result?: string
   images?: { src: string; alt: string }[]
 }
+
+/** A faixa que corre entre o Sobre e os Projetos (temas já citados no texto). */
+export const ribbon = [
+  ['Geotecnologia', 'Dados', 'Automação'],
+  ['Inteligência artificial', 'Mapas', 'Plataformas web'],
+]
+
+/** Uma linha sob o título da galeria. */
+export const projectsLede = 'Plataformas, automações e um assistente industrial premiado.'
 
 export const projects: Project[] = [
   {
@@ -116,10 +150,10 @@ export const skills = [
   },
 ]
 
-export const journey = [
+export const journey: { title: string; text: string; award?: boolean }[] = [
   { title: 'Usina Alta Mogiana', text: 'Tecnologia aplicada à geoagricultura.' },
   { title: 'UNINTER', text: 'Análise e Desenvolvimento de Sistemas, em andamento.' },
-  { title: '2024: 2º lugar no Grand Prix SENAI de Inovação', text: 'Projeto EITRIZ!.' },
+  { title: '2024: 2º lugar no Grand Prix SENAI de Inovação', text: 'Projeto EITRIZ!', award: true },
   {
     title: 'Formação complementar',
     text: 'Full Stack, computação em nuvem, cibersegurança, metodologias ágeis, gestão de projetos, inteligência artificial e automação.',

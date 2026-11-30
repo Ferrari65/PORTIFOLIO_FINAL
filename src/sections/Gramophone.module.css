@@ -1,0 +1,14 @@
+.gramophone {
+  display: block;
+  width: 100%;
+  aspect-ratio: 400 / 426;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+}
+.gramophone [data-g='lids'],
+.gramophone [data-g='open'],
+.gramophone [data-g='shut'] {
+  transition: opacity 0.06s;
+}

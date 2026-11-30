@@ -1,40 +1,61 @@
 .about {
-  padding: calc(var(--space-5) * 2) var(--gutter) var(--space-5);
+  /* cada seção tem o seu tom: aqui, um lilás bem leve */
+  --bg: var(--sec-sobre);
+  padding: calc(var(--space-5) * 1.6) var(--gutter) calc(var(--space-5) + clamp(64px, 9vw, 150px));
+  /* corta só dos lados: a borda pintada fica acima da caixa e não pode ser cortada */
+  overflow-x: clip;
 }
 .inner {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--space-3);
-  row-gap: calc(var(--space-5) * 1.6);
-  max-width: 1328px;
+  row-gap: var(--space-5);
+  max-width: 1180px;
   margin: 0 auto;
 }
 .head {
-  position: relative;
   grid-column: 1 / 4;
+  position: relative;
   align-self: start;
 }
 .head h2 {
   position: relative;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 6vw, 5.2rem);
-  font-weight: 450;
+  font-size: var(--section-title);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
   line-height: 1;
-  color: var(--terracotta);
+  color: var(--sec-sobre-ink);
+  /* creme em volta para o título não perder contraste sobre a mancha */
+  text-shadow: 0 0 18px var(--paper), 0 0 8px var(--paper);
 }
 .wash {
   position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.first {
   left: -3rem;
-  top: -3.5rem;
+  top: -4rem;
   width: 14rem;
   height: 14rem;
   opacity: 0.4;
-  mix-blend-mode: multiply;
 }
-.head h2 {
-  /* creme em volta para o título não perder contraste sobre a mancha */
-  text-shadow: 0 0 18px var(--paper), 0 0 8px var(--paper);
+.second {
+  right: 2%;
+  top: -30%;
+  width: 19rem;
+  height: 19rem;
+  opacity: 0.22;
+}
+.third {
+  left: 0;
+  /* acima da borda de baixo da seção: mais embaixo a aquarela era cortada reta */
+  bottom: -12%;
+  width: 14rem;
+  height: 14rem;
+  opacity: 0.3;
 }
 .fill {
   position: absolute;
@@ -42,53 +63,164 @@
   width: 100%;
   height: 100%;
 }
-.text {
-  grid-column: 5 / 12;
-  display: grid;
-  gap: var(--space-4);
+/* a abertura: o mesmo texto, em corpo de título */
+.lede {
+  grid-column: 4 / -1;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
-  line-height: 1.45;
+  font-size: clamp(1.7rem, 3.3vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.text {
+  grid-column: 4 / 9;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  font-size: var(--text-l);
+  font-weight: 300;
+  line-height: 1.7;
 }
 .text p {
   margin: 0;
-  max-width: 34ch;
+  text-wrap: pretty;
 }
+.mark {
+  padding: 0 0.08em;
+  background-repeat: no-repeat;
+  background-position: 0 78%;
+  background-size: 100% 64%;
+}
+/*
+ * A placa ao lado da obra, como num museu: papel de linho pendurado num prego de latão.
+ * O prego dá sentido ao balanço com que ela entra, e ao leve balanço sob o ponteiro.
+ */
+.plaque {
+  grid-column: 9 / -1;
+  align-self: start;
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  background: var(--plaque-paper, var(--card));
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--wood) 26%, transparent),
+    inset 0 0 0 7px var(--card),
+    inset 0 0 0 8px color-mix(in srgb, var(--wood) 30%, transparent),
+    0 1px 2px rgba(50, 35, 15, 0.16),
+    0 30px 44px -26px rgba(50, 35, 15, 0.55);
+  rotate: 0.8deg;
+  transform-origin: 50% 0;
+  transition: rotate 0.9s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plaque:hover {
+    rotate: -1.4deg;
+  }
+}
+/* o prego e a sombra que ele faz no papel */
+.plaque::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 14px;
+  height: 14px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #e0b04a 38%, #8a5a14 78%, #5a3a0a);
+  box-shadow: 2px 4px 4px rgba(50, 35, 15, 0.35);
+}
+.plaque > div {
+  padding: var(--space-2) 0;
+}
+.plaque > div + div {
+  border-top: 1px dashed color-mix(in srgb, var(--graphite) 16%, transparent);
+}
+.plaque dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-s);
+  color: var(--soft);
+}
+.plaque dt i {
+  width: 12px;
+  height: 11px;
+  border-radius: 48% 52% 42% 58% / 56% 45% 55% 44%;
+}
+.plaque dd {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: var(--text-s);
+  line-height: 1.45;
+}
+.plaque strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* a frase e o gramofone, lado a lado */
+.listen {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+  align-items: start;
+  gap: var(--space-5);
+  min-width: 0;
+  margin-top: var(--space-4);
+}
+/* a frase acompanha a rolagem enquanto a coluna do gramofone passa */
 .quote {
-  grid-column: 2 / 12;
-  margin: 0;
+  position: sticky;
+  top: calc(var(--header) + var(--space-5));
+  margin: var(--space-5) 0 0;
 }
 .quote p {
+  position: relative;
+  max-width: 19ch;
   margin: 0;
-  max-width: 22ch;
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(2rem, 4.4vw, 3.8rem);
-  line-height: 1.18;
+  font-size: calc(clamp(2rem, 3.9vw, 3.4rem) * var(--display-scale));
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .underline {
   position: relative;
-  width: min(100%, 46rem);
+  width: min(80%, 28rem);
   aspect-ratio: 10 / 1;
-  margin-top: var(--space-1);
-}
-.second {
-  width: min(70%, 30rem);
-  margin: -1.6rem 0 0 8%;
+  margin-top: var(--space-2);
 }
 @media (max-width: 900px) {
   .about {
     padding-top: var(--space-5);
   }
+  .inner {
+    row-gap: var(--space-4);
+  }
   .head,
+  .lede,
   .text,
-  .quote {
+  .plaque {
     grid-column: 1 / -1;
   }
-  .inner {
-    row-gap: var(--space-5);
+  .listen {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .wash {
+  .quote {
+    position: relative;
+    top: 0;
+    margin: 0;
+  }
+  .first {
     left: -2rem;
   }
 }

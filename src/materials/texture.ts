@@ -2,6 +2,8 @@
 import { createNoise2D, fbm } from '../lib/noise'
 
 export function makeCanvas(w: number, h: number) {
+  // num Web Worker não há DOM: a tela é um OffscreenCanvas, com o mesmo contexto 2D
+  if (typeof document === 'undefined') return new OffscreenCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))) as unknown as HTMLCanvasElement
   const c = document.createElement('canvas')
   c.width = Math.max(1, Math.round(w))
   c.height = Math.max(1, Math.round(h))
@@ -11,7 +13,7 @@ export function makeCanvas(w: number, h: number) {
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t)
 
 /** Veios correndo na vertical. */
-export function woodTexture(seed = 3, w = 256, h = 1024) {
+export function woodTexture(seed = 3, w = 192, h = 768) {
   const c = makeCanvas(w, h)
   const g = c.getContext('2d')!
   const img = g.createImageData(w, h)

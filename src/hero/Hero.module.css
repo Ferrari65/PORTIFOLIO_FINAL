@@ -33,16 +33,20 @@
 }
 
 .name {
-  font-family: var(--font-display);
-  font-size: var(--text-hero);
-  font-weight: 450;
-  font-variation-settings: 'opsz' 144, 'SOFT' 50;
-  line-height: 0.92;
-  letter-spacing: -0.025em;
-  color: var(--terracotta);
+  margin: 0;
+  font-family: var(--font-name);
+  font-size: var(--name-size);
+  font-weight: var(--name-weight);
+  letter-spacing: var(--name-tracking);
+  line-height: var(--name-leading);
+  color: var(--title);
 }
-.name span {
+.name > span {
   display: block;
+  white-space: nowrap;
+}
+.name > span:last-child {
+  padding-left: var(--name-indent);
 }
 .fill {
   position: absolute;
@@ -57,13 +61,14 @@
   margin: -0.2rem 0 var(--space-3) -0.5rem;
 }
 .title {
-  font-family: var(--font-display);
   font-size: var(--text-l);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
 }
 .areas {
-  font-weight: 500;
+  font-weight: 300;
+  font-size: var(--text-l);
+  line-height: 1.35;
 }
 .intro {
   max-width: 40ch;
@@ -76,57 +81,6 @@
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
-.primary,
-.secondary,
-.tertiary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.1rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  border-radius: 3px 5px 4px 6px;
-  cursor: pointer;
-  transition: transform 0.16s var(--ease-out), background-color 0.2s;
-}
-.primary,
-.secondary {
-  padding: 0 var(--space-3);
-  border: 1.5px solid var(--ultramarine);
-}
-.primary {
-  background: var(--ultramarine);
-  color: var(--paper);
-}
-.secondary {
-  background: transparent;
-  color: var(--ultramarine);
-}
-.secondary:hover {
-  background: rgba(43, 76, 155, 0.08);
-}
-.tertiary {
-  color: var(--ultramarine);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .primary:hover,
-  .secondary:hover {
-    transform: translateY(-2px);
-  }
-}
-.primary:active,
-.secondary:active {
-  transform: scale(0.97);
-}
-.dock button:active:not(:disabled) {
-  scale: 0.94;
-}
-.well:active {
-  scale: 0.92;
-}
-
 /* ---------- a cena ---------- */
 .scene {
   position: relative;
@@ -139,39 +93,20 @@
   position: absolute;
   inset: 0;
 }
+.settle {
+  /* camada própria, desenhada antes de ser revelada */
+  will-change: transform, opacity;
+}
 .camera {
   transform-origin: 50% 38%;
   isolation: isolate;
-}
-.layer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 103%;
-  height: 103%;
-  pointer-events: none;
-}
-.over {
-  z-index: 3;
-}
-.gray {
-  /* quase monocromático, mas a madeira continua parecendo madeira */
-  filter: saturate(0.24) brightness(1.07);
-  opacity: 0;
-}
-.props {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
 }
 
 .fxTerracotta,
 .fxOchre,
 .fxSage,
 .fxStain,
-.fxSpatter,
-.squeeze {
+.fxSpatter {
   position: absolute;
   pointer-events: none;
 }
@@ -206,29 +141,91 @@
   height: 108%;
   opacity: 0.8;
 }
-.squeeze {
-  z-index: 3;
+.glaze {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
 .tela {
   position: absolute;
   z-index: 2;
+  border-radius: 6px;
+  overflow: hidden;
 }
 .invitation {
   position: absolute;
-  inset: auto 0 6%;
+  inset: auto 0 9%;
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+  padding: 0 6%;
   text-align: center;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(0.8rem, 2.7cqw, 1.25rem);
-  color: #665f53;
   pointer-events: none;
+}
+.invite {
+  font-family: var(--font-name);
+  font-weight: var(--name-weight);
+  letter-spacing: var(--name-tracking);
+  font-size: clamp(1.05rem, 3.7cqw, 1.7rem);
+  line-height: 1.2;
+  color: var(--soft);
+  text-wrap: balance;
+}
+.reward {
+  font-size: clamp(0.72rem, 1.75cqw, 0.85rem);
+  color: var(--soft);
+  transition: opacity 0.4s ease;
+}
+.scene[data-colored] .reward {
+  opacity: 0;
+}
+
+/* um gesto fantasma, uma única vez: aqui se pinta */
+.gesture {
+  position: absolute;
+  left: 22%;
+  top: 28%;
+  width: 56%;
+  overflow: visible;
+  pointer-events: none;
+  animation: fade-gesture 3.4s ease 2.4s both;
+}
+.gesture > path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--action) 30%, transparent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw-gesture 1.5s var(--ease-out) 2.5s forwards;
+}
+@keyframes draw-gesture {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade-gesture {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .well {
   position: absolute;
-  z-index: 4;
-  width: 6.4%;
+  z-index: 5;
+  width: 5.4%;
   aspect-ratio: 1;
   translate: -50% -50%;
   padding: 0;
@@ -238,74 +235,81 @@
   cursor: pointer;
   transition: border-color 0.2s, scale 0.3s var(--ease-out);
 }
-.well:hover {
-  scale: 1.18;
-  border-color: rgba(255, 255, 255, 0.7);
+.well::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 4px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--graphite);
+  border-radius: 3px 5px 4px 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, translate 0.15s var(--ease-out);
+}
+.well:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  .well:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
 }
 .well[aria-pressed='true'] {
   border-color: #fff;
   box-shadow: 0 0 0 2px var(--graphite);
 }
 
-/* a bandeja de pintura, presa à travessa do cavalete */
-.dock {
-  position: absolute;
-  z-index: 5;
-  left: 36%;
-  top: 69%;
-  width: 39%;
-  min-width: 17rem;
-  display: grid;
-  gap: 2px;
-  padding: 6px 8px;
-  background: rgba(247, 243, 236, 0.97);
-  border-radius: 4px 6px 3px 7px;
-  box-shadow: 0 10px 22px -8px rgba(50, 32, 14, 0.45);
-  font-size: 0.75rem;
+/* os controles só aparecem quando o cavalete está montado */
+.scene .invitation,
+.scene .well,
+.scene [data-rack] {
+  transition: opacity 0.3s ease;
 }
-.dockRow {
+.scene:not([data-ready]) .invitation,
+.scene:not([data-ready]) .well,
+.scene:not([data-ready]) [data-rack] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* convite ao scroll */
+.cue {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--space-3);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--soft);
+  transition: opacity 0.4s ease;
 }
-.dock button {
-  display: grid;
-  place-items: center;
-  min-width: 34px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--graphite);
-  cursor: pointer;
+.cue span {
+  width: 11px;
+  height: 15px;
+  background: var(--action);
+  /* uma gota */
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  clip-path: polygon(50% 0, 100% 62%, 85% 92%, 50% 100%, 15% 92%, 0 62%);
+  animation: drip 1.6s cubic-bezier(0.45, 0, 0.55, 1) 2.2s 3;
 }
-.dock button:hover:not(:disabled) {
-  background: rgba(35, 33, 31, 0.08);
+.gone {
+  opacity: 0;
 }
-.dock button[aria-pressed='true'] {
-  background: rgba(43, 76, 155, 0.16);
-  box-shadow: inset 0 -2px 0 var(--ultramarine);
-}
-.dock button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.dock button.text {
-  padding: 0 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ultramarine);
-}
-.dock label {
-  flex: 1;
-  min-width: 0;
-}
-.dock input {
-  display: block;
-  width: 100%;
-  accent-color: var(--ultramarine);
+@keyframes drip {
+  50% {
+    transform: translateY(6px) scaleY(1.12);
+  }
 }
 
 .bridge {
@@ -324,6 +328,10 @@
   .bridge {
     height: 8svh;
     bottom: -4svh;
+  }
+  .gesture,
+  .cue {
+    display: none;
   }
 }
 
@@ -347,8 +355,8 @@
   .action {
     order: 3;
   }
-  .dock,
-  .well {
+  .well,
+  .cue {
     display: none;
   }
   .bridge {
@@ -366,9 +374,104 @@
 /* telas baixas de notebook */
 @media (min-width: 901px) and (max-height: 760px) {
   .name {
-    font-size: clamp(3.4rem, 6.4vw, 5.4rem);
+    font-size: min(var(--name-size), 13.6vh);
   }
   .buttons {
     margin-top: var(--space-3);
+  }
+  .cue {
+    bottom: var(--space-2);
+  }
+}
+
+/* profundidade: quanto mais ao fundo, mais a camada se desloca */
+.fxStain,
+.fxTerracotta,
+.fxOchre,
+.fxSage,
+.fxSpatter {
+  translate: calc(var(--px, 0) * var(--depth)) calc(var(--py, 0) * var(--depth) * 0.7);
+  transition: translate 0.9s var(--ease-out);
+}
+.fxStain {
+  --depth: -34px;
+}
+.fxTerracotta {
+  --depth: -20px;
+}
+.fxOchre {
+  --depth: -28px;
+}
+.fxSage {
+  --depth: -16px;
+}
+.fxSpatter {
+  --depth: 18px;
+}
+
+/* aquarelas que respiram atrás da composição e se afastam do ponteiro */
+.aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.aura i {
+  position: absolute;
+  width: 38vmax;
+  height: 32vmax;
+  border-radius: 58% 42% 51% 49% / 47% 56% 44% 53%;
+  background: radial-gradient(closest-side, var(--tone), transparent);
+  mix-blend-mode: multiply;
+  opacity: 0.26;
+  transform: translate(calc(var(--px, 0) * var(--reach)), calc(var(--py, 0) * var(--reach)));
+  transition: transform 1.4s var(--ease-out);
+  animation: breathe 13s ease-in-out infinite alternate;
+}
+.aura i:nth-child(1) {
+  --tone: var(--paint-2);
+  --reach: -90px;
+  left: -14%;
+  top: 2%;
+}
+.aura i:nth-child(2) {
+  --tone: var(--sun);
+  --reach: 130px;
+  left: 20%;
+  top: 48%;
+  animation-delay: -4s;
+}
+.aura i:nth-child(3) {
+  --tone: var(--paint-1);
+  --reach: -150px;
+  right: -8%;
+  top: -10%;
+  animation-delay: -8s;
+}
+.aura i:nth-child(4) {
+  --tone: var(--fresh);
+  --reach: 80px;
+  right: 14%;
+  bottom: -18%;
+  animation-delay: -2s;
+}
+@keyframes breathe {
+  to {
+    scale: 1.2;
+    rotate: 40deg;
+    translate: 4% -5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura i {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
+/* sem a sequência presa, a borda pintada do Sobre sobe por cima do fim do Início:
+   uma folga do tamanho dela mantém as tintas da paleta clicáveis */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    margin-bottom: clamp(64px, 9vw, 150px);
   }
 }

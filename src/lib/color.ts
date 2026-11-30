@@ -58,3 +58,10 @@ export function luminance(hex: string) {
   const [r, g, b] = hexToRgb(hex)
   return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b)
 }
+
+/** Mistura linear entre duas cores (para variações de tom; tinta usa `mixPigments`). */
+export function blend(a: string, b: string, t: number) {
+  const A = hexToRgb(a)
+  const B = hexToRgb(b)
+  return rgbToHex([0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * t) as RGB)
+}

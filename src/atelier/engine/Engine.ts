@@ -58,6 +58,8 @@ export class AtelierEngine {
   private checkpoints = new Map<number, HTMLCanvasElement>()
   private baseline: HTMLCanvasElement | null = null
   private active: Active | null = null
+  /** conclui já o que ainda está secando */
+  private finishWet: (() => void) | null = null
   private raf = 0
   private listeners = new Set<() => void>()
   private saveTimer = 0
@@ -121,6 +123,7 @@ export class AtelierEngine {
 
   begin(params: Omit<StrokeParams, 'seed'>, x: number, y: number, p: number) {
     if (this.active) this.end()
+    this.dry()
     const tool = tools[params.tool]
     const seed = Math.random()
     const stroke: Stroke = { ...params, seed, pts: [] }
@@ -152,13 +155,43 @@ export class AtelierEngine {
     cancelAnimationFrame(this.raf)
     const tool = tools[a.stroke.tool]
     a.copies.forEach((pts, i) => tool.end?.(a.rc, a.states[i], pts))
-    this.composite(a.stroke)
     this.active = null
-    this.commit(a.stroke)
+    const finish = () => {
+      this.composite(a.stroke)
+      this.commit(a.stroke)
+    }
+    const wet = tool.settle?.(a.rc, a.states[0])
+    if (!wet) return finish()
+    this.settle(wet, finish)
+  }
+
+  /** Anima o espalhamento; a pincelada só entra na pintura quando termina. */
+  private settle(wet: (k: number) => void, finish: () => void) {
+    const done = () => {
+      cancelAnimationFrame(this.raf)
+      this.finishWet = null
+      wet(1)
+      finish()
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+    this.finishWet = done
+    const start = performance.now()
+    const step = (now: number) => {
+      const k = Math.max(0, Math.min(1, (now - start) / 800))
+      if (k >= 1) return done()
+      wet(1 - (1 - k) ** 2.4)
+      this.raf = requestAnimationFrame(step)
+    }
+    this.raf = requestAnimationFrame(step)
+  }
+
+  private dry() {
+    this.finishWet?.()
   }
 
   /** One-shot generative actions (topography) and clear. */
   apply(params: Omit<StrokeParams, 'seed'>) {
+    this.dry()
     const stroke: Stroke = { ...params, seed: Math.random(), pts: [] }
     this.replay(stroke)
     this.commit(stroke)
@@ -235,6 +268,7 @@ export class AtelierEngine {
       if (tool.tick) for (let s = 0; s < 3; s++) a.states.forEach((st) => tool.tick!(rc, st))
     }
     a.copies.forEach((pts, i) => tool.end?.(rc, a.states[i], pts))
+    tool.settle?.(rc, a.states[0])?.(1)
     this.composite(stroke)
   }
 
@@ -286,6 +320,7 @@ export class AtelierEngine {
   /* ----------------------------- history ---------------------------- */
 
   undo() {
+    this.dry()
     const s = this.strokes.pop()
     if (!s) return
     this.redoStack.push(s)
@@ -295,6 +330,7 @@ export class AtelierEngine {
   }
 
   redo() {
+    this.dry()
     const s = this.redoStack.pop()
     if (!s) return
     this.strokes.push(s)
@@ -305,6 +341,7 @@ export class AtelierEngine {
 
   /** Step back to the state after `count` strokes (history panel). */
   revertTo(count: number) {
+    this.dry()
     while (this.strokes.length > count) this.redoStack.push(this.strokes.pop()!)
     while (this.strokes.length < count && this.redoStack.length) this.strokes.push(this.redoStack.pop()!)
     this.rebuild()
@@ -316,6 +353,7 @@ export class AtelierEngine {
 
   /** The painting composed on its surface (transparent surface stays transparent). */
   compose(): HTMLCanvasElement {
+    this.dry()
     const c = document.createElement('canvas')
     c.width = DOC_W
     c.height = DOC_H
@@ -393,6 +431,7 @@ export class AtelierEngine {
 
   /** Grava agora, sem esperar o intervalo (ao sair da página). */
   flush() {
+    this.dry()
     clearTimeout(this.saveTimer)
     this.save()
   }

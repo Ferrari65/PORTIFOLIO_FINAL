@@ -1,0 +1,31 @@
+.curtain {
+  visibility: hidden;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow: hidden;
+  pointer-events: none;
+}
+.strip {
+  position: absolute;
+  left: -15vw;
+  width: 130vw;
+  max-width: none;
+  height: calc(20% + 6vh);
+  will-change: transform;
+}
+.label {
+  position: absolute;
+  font-weight: var(--name-weight);
+  letter-spacing: var(--name-tracking);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 var(--gutter);
+  text-align: center;
+  font-family: var(--font-name);
+  font-size: var(--curtain-size);
+  line-height: 1.05;
+  color: var(--paper);
+}

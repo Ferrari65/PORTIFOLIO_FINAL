@@ -3,9 +3,10 @@ import { create } from 'zustand'
 import { AtelierEngine } from '../atelier/engine/Engine'
 import type { ToolId } from '../atelier/engine/types'
 import { normaliseHex } from '../lib/color'
+import { paints } from '../styles/palette'
 
 export const tools: { id: ToolId; label: string; key: string; size: number }[] = [
-  { id: 'brush', label: 'Pincel redondo', key: 'b', size: 34 },
+  { id: 'brush', label: 'Pincel redondo', key: 'b', size: 46 },
   { id: 'oil', label: 'Óleo', key: 'o', size: 60 },
   { id: 'watercolor', label: 'Aquarela', key: 'a', size: 96 },
   { id: 'pencil', label: 'Lápis', key: 'l', size: 22 },
@@ -27,20 +28,24 @@ interface PaintState {
   color: string
   sizes: Record<string, number>
   opacity: number
+  /** quanto a aquarela se espalha, de 0 a 1 */
+  water: number
   recent: string[]
   open: boolean
   setTool: (t: ToolId) => void
   setColor: (hex: string) => void
   setSize: (n: number) => void
   setOpacity: (n: number) => void
+  setWater: (n: number) => void
   setOpen: (open: boolean) => void
 }
 
 export const usePaint = create<PaintState>((set) => ({
   tool: 'brush',
-  color: '#2b4c9b',
+  color: paints.action,
   sizes: Object.fromEntries(tools.map((t) => [t.id, t.size])),
   opacity: 0.92,
+  water: 0.6,
   recent: readRecent(),
   open: false,
   setTool: (tool) => set({ tool }),
@@ -55,6 +60,7 @@ export const usePaint = create<PaintState>((set) => ({
     }),
   setSize: (n) => set((s) => ({ sizes: { ...s.sizes, [s.tool]: Math.round(Math.min(260, Math.max(2, n))) } })),
   setOpacity: (opacity) => set({ opacity }),
+  setWater: (water) => set({ water }),
   setOpen: (open) => set({ open }),
 }))
 
@@ -80,8 +86,8 @@ export function getStudio(): Studio {
 }
 
 export const strokeParams = () => {
-  const { tool, color, sizes, opacity } = usePaint.getState()
-  return { tool, color, size: sizes[tool], opacity, intensity: 0.6, symmetry: 1, mirror: false }
+  const { tool, color, sizes, opacity, water } = usePaint.getState()
+  return { tool, color, size: sizes[tool], opacity, intensity: tool === 'watercolor' ? water : 0.6, symmetry: 1, mirror: false }
 }
 
 export async function savePng() {

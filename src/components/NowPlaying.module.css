@@ -1,0 +1,64 @@
+.pill {
+  position: fixed;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  font-size: var(--text-s);
+  font-weight: 700;
+  color: var(--graphite);
+  background: var(--card);
+  border-radius: 999px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--paint-1) 60%, var(--card)), 0 14px 26px -12px rgba(30, 27, 58, 0.5);
+  animation: arrive 0.45s var(--ease-out);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+}
+.pill button {
+  min-height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  color: var(--paper);
+  background: var(--action);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+.bars i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--title);
+  transform-origin: bottom;
+  animation: beat 0.79s ease-in-out infinite;
+}
+.bars i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.bars i:nth-child(3) {
+  animation-delay: -0.25s;
+}
+@keyframes beat {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .bars i {
+    animation: none;
+  }
+}

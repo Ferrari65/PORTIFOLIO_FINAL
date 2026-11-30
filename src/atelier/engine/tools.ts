@@ -5,6 +5,7 @@
 import { gaussian } from '../../lib/rng'
 import { hexToRgb, mixPigments, shade } from '../../lib/color'
 import { createNoise2D } from '../../lib/noise'
+import { bleed } from './bleed'
 import type { Pt, RenderCtx, ToolDef, ToolId } from './types'
 import { DOC_H, DOC_W } from './types'
 
@@ -15,6 +16,9 @@ function widthFactor(rc: RenderCtx, pt: Pt, speedK = 0.012, floor = 0.35) {
   if (rc.params.pen) return 0.18 + 0.82 * pt.p
   return Math.max(floor, 1 - pt.v * speedK)
 }
+
+/** Quanto de tinta sai: com caneta, cresce com a pressão. */
+const ink = (rc: RenderCtx, pt: Pt) => (rc.params.pen ? 0.25 + 1.5 * pt.p : 1)
 
 /** A soft round tip rendered once per stroke in the stroke colour. */
 function makeTip(color: string, hardness: number) {
@@ -68,11 +72,11 @@ const brush: ToolDef = {
   init: (rc) => ({ tip: makeTip(rc.params.color, 0.55), streak: shade(rc.params.color, -0.22) }),
   segment(rc, st, a, b) {
     const { g, params } = rc
-    const r = (params.size / 2) * widthFactor(rc, b)
+    const r = (params.size / 2) * widthFactor(rc, b, 0.008, 0.55)
     const alpha = 0.22 + params.intensity * 0.55
     walk(a, b, r * 0.16, (x, y) => {
       const rr = r * (1 + (rc.rng() - 0.5) * 0.05)
-      g.globalAlpha = alpha
+      g.globalAlpha = Math.min(1, alpha * ink(rc, b))
       g.drawImage(st.tip, x - rr, y - rr, rr * 2, rr * 2)
     })
     // a few bristle streaks inside the body of the stroke
@@ -181,7 +185,8 @@ const watercolor: ToolDef = {
     const gran = rc.grain(0.42, 2.6)
     walk(a, b, r * 0.12, (x, y) => {
       st.k++
-      g.globalAlpha = 0.018 + params.intensity * 0.028
+      // mais água, mais transparente; mais pressão, mais pigmento
+      g.globalAlpha = Math.min(1, (0.052 - params.intensity * 0.022) * ink(rc, b))
       g.fillStyle = st.k % 3 === 0 ? gran : params.color
       blob(g, x + gaussian(rc.rng) * r * 0.08, y + gaussian(rc.rng) * r * 0.08, r * (0.85 + rc.rng() * 0.3), rc.rng, 0.22)
     })
@@ -213,13 +218,10 @@ const watercolor: ToolDef = {
     rr.drawImage(src, 0, 0)
     g.globalAlpha = 0.9
     g.drawImage(rim, x, y)
-    // a soft bloom of water beyond the edge
-    g.globalAlpha = 0.22
-    g.filter = `blur(${Math.max(3, rc.params.size * 0.12)}px)`
-    g.drawImage(src, x, y)
-    g.filter = 'none'
     g.globalAlpha = 1
   },
+  // a água segue andando depois do traço
+  settle: (rc, st) => (Number.isFinite(st.minX) ? bleed(rc.g, st, rc.params.size * rc.params.intensity * 0.95, rc.params.seed) : null),
 }
 
 const pencil: ToolDef = {
@@ -233,7 +235,7 @@ const pencil: ToolDef = {
     const { g, params } = rc
     const r = Math.max(0.9, params.size * 0.09) * (rc.params.pen ? 0.5 + b.p : 1)
     g.fillStyle = rc.grain(0.38 - params.intensity * 0.18, 3.2)
-    g.globalAlpha = 0.5 + params.intensity * 0.5
+    g.globalAlpha = Math.min(1, (0.5 + params.intensity * 0.5) * ink(rc, b))
     walk(a, b, r * 0.35, (x, y) => {
       g.beginPath()
       g.arc(x + (rc.rng() - 0.5) * r * 0.3, y + (rc.rng() - 0.5) * r * 0.3, r, 0, TAU)

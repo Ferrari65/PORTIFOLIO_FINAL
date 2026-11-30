@@ -1,0 +1,140 @@
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3) clamp(2rem, 5vw, 5rem);
+  padding: var(--space-4) var(--gutter) var(--space-3);
+  overflow-y: auto;
+  background: var(--paper);
+}
+.close {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--gutter);
+  z-index: 2;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.scene {
+  width: min(100cqw, 100cqh * 1.7778);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #f4f5f9;
+  /* a mesma moldura da galeria: passe-partout claro e sombra de quadro pendurado */
+  border: 10px solid var(--card);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--wood) 30%, transparent),
+    0 40px 60px -30px rgba(50, 35, 15, 0.45);
+}
+.info {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3);
+  max-width: 34rem;
+}
+.info h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.4vw, 4.4rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+}
+.info p,
+.info dl,
+.info dd {
+  margin: 0;
+}
+.lead {
+  font-size: 1.3rem;
+  font-weight: 300;
+  line-height: 1.55;
+}
+.info dl {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.info dl > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-s);
+}
+.info dt {
+  font-weight: 600;
+}
+.note {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+/* os projetos vizinhos, como placas de saída da sala */
+.switch {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+.switch button {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.switch button:last-child {
+  text-align: right;
+}
+.switch span {
+  font-size: var(--text-s);
+  color: var(--soft);
+}
+.switch strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  background: linear-gradient(var(--action), var(--action)) left bottom / 0 1.5px no-repeat;
+  transition: background-size 0.45s var(--ease-out), color 0.25s;
+}
+.switch button:hover strong,
+.switch button:focus-visible strong {
+  color: var(--action);
+  background-size: 100% 1.5px;
+}
+
+@media (max-width: 900px) {
+  .room {
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--space-5) + var(--space-2));
+  }
+  .room > * {
+    flex: none;
+  }
+  .stage {
+    container-type: normal;
+  }
+  .scene {
+    width: 100%;
+  }
+  .info dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

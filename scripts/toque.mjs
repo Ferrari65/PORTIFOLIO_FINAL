@@ -1,6 +1,6 @@
 // Toque real (eventos de toque do navegador), teclado e menu: node scripts/debug.mjs
 import { chromium } from 'playwright'
-const browser = await chromium.launch()
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 const page = await context.newPage()
 const errors = []

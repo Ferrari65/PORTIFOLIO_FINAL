@@ -1,0 +1,241 @@
+/* o gramofone antigo, com os comandos embaixo, numa coluna ao lado da frase */
+.room {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 31rem);
+  margin: 0 auto;
+  text-align: left;
+}
+.stage {
+  position: relative;
+}
+.gramophone {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.94;
+  touch-action: pan-y;
+}
+.noscene {
+  font-size: var(--text-s);
+}
+.room button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.room button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.room button:focus-visible,
+.room input:focus-visible,
+.room a:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.room button.start,
+.room button.speed {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  color: #2a1d06;
+  box-shadow: 0 4px 0 #7a5218, inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+.room button.start {
+  background: linear-gradient(145deg, #ffe7ad, #c8963c);
+}
+.room button.speed {
+  width: 44px;
+  height: 44px;
+  font-weight: 800;
+  background: linear-gradient(145deg, #fff3d2, #e0b762);
+}
+.room button.start:active,
+.room button.speed:active:not(:disabled) {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 #7a5218;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.now {
+  flex: 1;
+  min-width: 0;
+}
+.now h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.now p {
+  margin: 0;
+  font-size: var(--text-s);
+  line-height: 1.4;
+  color: var(--soft);
+}
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: var(--text-s);
+}
+.volume input {
+  flex: 1;
+  height: 28px;
+  accent-color: #9a6c22;
+}
+.full {
+  font-size: var(--text-s);
+  color: var(--action);
+}
+.note {
+  position: absolute;
+  left: 26%;
+  top: 22%;
+  z-index: 3;
+  font-size: 2.6rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.finder label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 800;
+}
+.finder input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 24px;
+  font: inherit;
+  color: var(--graphite);
+  background: var(--card);
+  border: 2px solid var(--graphite);
+  border-radius: 999px;
+  box-shadow: 0 5px 0 var(--graphite);
+}
+.status {
+  min-height: 1.5em;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-s);
+}
+.results {
+  display: grid;
+  gap: 4px;
+  max-height: 21rem;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.room .results button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+  background: transparent;
+  border-radius: 14px;
+  transition: background 0.15s, translate 0.2s var(--ease-out);
+}
+.room .results button:hover {
+  background: var(--card);
+  translate: 6px 0;
+}
+.room .results button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--fresh) 24%, var(--card));
+}
+.results img {
+  flex: none;
+  border-radius: 8px;
+}
+.results span {
+  display: grid;
+  min-width: 0;
+  font-size: var(--text-s);
+  line-height: 1.35;
+  color: var(--soft);
+}
+.results b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--graphite);
+}
+.credit {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.room .picks button {
+  min-height: 42px;
+  padding: 0 18px;
+  background: var(--card);
+  border-radius: 999px;
+}
+.player {
+  margin-top: var(--space-1);
+  min-height: 152px;
+}
+.empty {
+  display: none;
+}
+.player iframe {
+  border: 0;
+  border-radius: 12px;
+}
+/* os discos da casa: pequenos vinis que giram quando escolhidos */
+.crate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.room .crate button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 6.5rem;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  background: none;
+}
+.crate i {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    linear-gradient(130deg, rgba(255, 255, 255, 0.25), transparent 45%),
+    radial-gradient(circle, var(--paper) 0 4%, var(--disc) 5% 34%, #15131f 35% 52%, #2e2b40 53% 55%, #15131f 56%);
+  box-shadow: 0 10px 14px -8px rgba(30, 15, 0, 0.6);
+  transition: translate 0.3s var(--ease-out), rotate 0.8s var(--ease-out);
+}
+.room .crate button:hover i {
+  translate: 0 -5px;
+  rotate: 60deg;
+}
+.room .crate button[aria-pressed='true'] i {
+  translate: 0 -8px;
+  rotate: 180deg;
+}
+.crate button[aria-pressed='true'] {
+  color: var(--action);
+}

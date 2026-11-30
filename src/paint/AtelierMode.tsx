@@ -1,18 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { isHex, mixPigments } from '../lib/color'
-import { PALETTE_WELLS } from '../materials/studio'
+import { WELLS } from '../studio/layout'
+import { toolSprite, useStageVersion } from '../studio/stage'
 import { linenBackground, woodBackground } from '../materials/Painted'
 import { lockScroll } from '../motion/scroll'
 import { PaintSurface, useSnapshot } from './PaintSurface'
-import { ToolGlyph } from './ToolGlyph'
+import { toolObjects, type RackTool } from '../materials/tools'
 import { getStudio, savePng, strokeParams, tools, usePaint } from './store'
 import styles from './paint.module.css'
+
+/** O mesmo instrumento do cavalete, deitado e pequeno. */
+function ToolThumb({ tool, color }: { tool: RackTool; color: string }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const version = useStageVersion()
+  useEffect(() => {
+    const c = ref.current!
+    c.width = c.height = 96
+    const g = c.getContext('2d')!
+    g.translate(48, 48)
+    g.rotate((45 * Math.PI) / 180)
+    const sprite = toolSprite(tool, color)
+    if (sprite) {
+      const unit = sprite.image.height / sprite.frameHeight
+      const k = 96 / unit / Math.max(sprite.height * 0.92, 0.9)
+      g.scale(k, k)
+      g.drawImage(sprite.image, -sprite.image.width / 2, -sprite.image.height / 2)
+      return
+    }
+    const { length, draw } = toolObjects[tool]
+    const k = 108 / Math.max(length, 110)
+    g.scale(k, k)
+    g.translate(0, length / 2)
+    draw(g, k, color, false)
+  }, [tool, color, version])
+  return <canvas ref={ref} aria-hidden="true" />
+}
 
 /** Modo ateliê: a mesma pintura em tela cheia, com todos os ajustes. */
 export default function AtelierMode() {
   const dialog = useRef<HTMLDialogElement>(null)
-  const { tool, color, sizes, opacity, recent, setTool, setColor, setSize, setOpacity, setOpen } = usePaint()
+  const { tool, color, sizes, opacity, water, recent, setTool, setColor, setSize, setOpacity, setWater, setOpen } = usePaint()
   const snap = useSnapshot()
   const [hex, setHex] = useState(color)
   const [confirm, setConfirm] = useState(false)
@@ -47,7 +75,7 @@ export default function AtelierMode() {
         else setOpen(false)
       }}
     >
-      <motion.div className={styles.room} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+      <m.div className={styles.room} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
         <div className={styles.bar}>
           <button className={styles.exit} onClick={() => setOpen(false)}>
             Sair do ateliê
@@ -74,13 +102,14 @@ export default function AtelierMode() {
               <PaintSurface active className={styles.full} />
             </div>
           </div>
+          <p className={styles.rotate}>Gire o aparelho para uma tela maior.</p>
         </div>
 
-        <motion.div className={styles.panel} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
+        <m.div className={styles.panel} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
           <div className={styles.tools} role="toolbar" aria-label="Ferramentas">
             {tools.map((t) => (
-              <button key={t.id} aria-pressed={tool === t.id} onClick={() => setTool(t.id)} title={`${t.label} (${t.key.toUpperCase()})`} style={{ ['--glyph-pig' as string]: color }}>
-                <ToolGlyph tool={t.id} />
+              <button key={t.id} aria-pressed={tool === t.id} onClick={() => setTool(t.id)} title={`${t.label} (${t.key.toUpperCase()})`}>
+                <ToolThumb tool={t.id as RackTool} color={color} />
                 <span>{t.label}</span>
               </button>
             ))}
@@ -89,7 +118,7 @@ export default function AtelierMode() {
           <fieldset className={styles.colors}>
             <legend>Cores</legend>
             <div className={styles.swatches}>
-              {PALETTE_WELLS.map((w) => (
+              {WELLS.map((w) => (
                 <button key={w.color} className={styles.swatch} style={{ background: w.color }} aria-label={w.name} aria-pressed={color === w.color} onClick={() => pick(w.color)} />
               ))}
             </div>
@@ -124,16 +153,25 @@ export default function AtelierMode() {
             <span>
               Espessura <output>{sizes[tool]}</output>
             </span>
-            <input type="range" min={2} max={260} value={sizes[tool]} onChange={(e) => setSize(Number(e.target.value))} />
+            <input type="range" aria-label="Espessura" min={2} max={260} value={sizes[tool]} onChange={(e) => setSize(Number(e.target.value))} />
           </label>
           <label className={styles.slider}>
             <span>
               Opacidade <output>{Math.round(opacity * 100)}%</output>
             </span>
-            <input type="range" min={5} max={100} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} />
+            <input type="range" aria-label="Opacidade" min={5} max={100} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} />
           </label>
+          {tool === 'watercolor' && (
+            <label className={styles.slider}>
+              <span>
+                Água <output>{Math.round(water * 100)}%</output>
+              </span>
+              <input type="range" aria-label="Água" min={0} max={100} value={Math.round(water * 100)} onChange={(e) => setWater(Number(e.target.value) / 100)} />
+            </label>
+          )}
+          <p className={styles.keys}>Com caneta, a pressão controla a espessura e a quantidade de tinta.</p>
           <p className={styles.keys}>Atalhos: B, O, A, L, E escolhem a ferramenta; [ e ] mudam a espessura; Ctrl+Z desfaz.</p>
-        </motion.div>
+        </m.div>
 
         {confirm && (
           <div className={styles.confirm} role="alertdialog" aria-labelledby="confirm-clear">
@@ -147,7 +185,7 @@ export default function AtelierMode() {
             </div>
           </div>
         )}
-      </motion.div>
+      </m.div>
     </dialog>
   )
 }
